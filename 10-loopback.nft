@@ -1,0 +1,22 @@
+# /etc/nftables.d/10-loopback.nft  （OpenWrt / iStoreOS fw4，文件会被 include 进 table inet fw4）
+# 远程回环：把经 Tailscale 进来的 10.7.0.1 包改地址送回手机。
+# 填好下面两个占位符：
+#   PHONE_TS_IP = 手机的 Tailscale IP（tailscale status 里手机那台，hostname 随你起）
+#   HOST_TS_IP  = 回环主机的 Tailscale IP（tailscale ip -4）
+# 如果你的 App 用的不是 10.7.0.1，把下面的 10.7.0.1 全部替换掉。
+
+chain loopback_natprerouting {
+	type nat hook prerouting priority dstnat; policy accept;
+	iifname "tailscale0" ip daddr 10.7.0.1 counter dnat to PHONE_TS_IP
+}
+
+chain loopback_natpostrouting {
+	type nat hook postrouting priority srcnat; policy accept;
+	iifname "tailscale0" ip saddr PHONE_TS_IP ip daddr PHONE_TS_IP counter snat to HOST_TS_IP
+}
+
+# 可选（"本地回环"，仅当回环主机是网关 / 主路由加了 10.7.0.1/32 → 回环主机 的静态路由时才需要）：
+# chain loopback_prerouting {
+#     type filter hook prerouting priority raw; policy accept;
+#     iifname != "tailscale0" ip daddr 10.7.0.1 counter ip daddr set ip saddr ip saddr set 10.7.0.1 notrack
+# }

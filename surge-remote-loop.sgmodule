@@ -1,0 +1,11 @@
+#!name=远程回环
+#!desc=10.7.0.1 经 Tailscale 回家，由回环主机 DNAT/SNAT 送回手机。使用前需在 profile 里定义 Tailscale 策略（见 README）。
+
+[General]
+# 整行覆盖 skip-proxy：去掉了 10.0.0.0/8（否则 10.7.0.1 绕过 Surge 的 TUN）
+# 若你的 profile 里 skip-proxy 还有别的条目，把它们抄到这一行末尾即可
+skip-proxy = 127.0.0.0/8, 192.168.0.0/16, 172.16.0.0/12, 100.64.0.0/10, fc00::/7, fe80::/10, localhost, *.local
+tun-included-routes = 10.7.0.1/32
+
+[Rule]
+IP-CIDR,10.7.0.1/32,Tailscale,no-resolve
