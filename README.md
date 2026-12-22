@@ -2,6 +2,8 @@
 
 原理很简单：SideStore 刷新时要连一个叫 `10.7.0.1` 的地址（平时靠 LocalDevVPN 在手机内部绕回来）。本方案把这个请求经 Tailscale 送回家里一台常开的设备，再由它转回手机自己。手机上只开 Surge 就够了。
 
+没有常开设备、只想用手机完成，见 [本地回环](local-loopback.md)：在 Surge 内用 WireGuard 客户端加服务端在本机回环，不经 Tailscale。
+
 > 注意：**纯蜂窝网络（只用流量）不行**，必须连 Wi-Fi，别人开的热点也可以。
 
 ## 你需要准备
@@ -96,7 +98,7 @@ Debian / Ubuntu 在 `sh` 前加 `sudo`，即结尾是 `| sudo sh`。
 - **重启不用重配**，家里设备和手机重启后都自动恢复
 - **卸载**：家里设备运行 `sh install.sh --uninstall` 删转发规则；手机删掉模块和那段配置即可
 - **安全**：这个方案会把发往 `10.7.0.1` 的流量转到你手机，并放行手机的高位端口入站。如果你的 Tailscale 网络里有别人的设备，建议在后台 ACL 里限制谁能访问你的手机
-- 在家想不走 Tailscale 的本地回环写法见 [`10-loopback.nft`](10-loopback.nft) 末尾注释（仅家里设备是网关时可行，未实测）
+- 不走 Tailscale、只用手机的写法见 [本地回环](local-loopback.md)
 
 <details>
 <summary>不想用一键脚本？手动版步骤</summary>
